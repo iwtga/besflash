@@ -71,10 +71,12 @@ Observed on BES2710IHC and likely shared across the family:
 
 ## Firmware image / CRC
 
-BES OTA images begin with a `FF FF FF FF` magic and carry an ASCII footer with
-`CRC32_OF_IMAGE=0x…`. The main application image is CRC32-gated: a modified image must have its
-stored CRC recomputed (the BES CRC variant over the image region) before it will boot. besflash
-flashes an image as-is; CRC-patching tooling for custom images is tracked on the roadmap.
+BES OTA images begin with a `FF FF FF FF` magic and carry an ASCII footer
+`CRC32_OF_IMAGE=0x<8 hex>`. The application image is CRC32-gated: the value is a standard
+`zlib.crc32` over the image **up to the hex digits** (the marker text included), and the
+bootloader refuses to boot if it doesn't match. Verified on a real stock image (stored value
+reproduced exactly). So any edit to the image must be followed by recomputing this footer —
+`besflash patch <image>`, or `--patch-crc` during a flash (`besflash/crcpatch.py`).
 
 ## References
 
