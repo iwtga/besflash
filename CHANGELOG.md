@@ -3,7 +3,14 @@
 All notable changes to besflash are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver.
 
-## [Unreleased]
+## [0.1.1]
+
+### Changed
+- First release published to PyPI — `pip install besflash` / `pipx install besflash`.
+- Automated, token-free publishing via PyPI Trusted Publishing (OIDC); license metadata
+  modernized to the PEP 639 SPDX form.
+
+## [0.1.0]
 
 ### Added
 - Core BES OTA (BESOTA) protocol: handshake, init, metadata, erase, data transfer with V1
