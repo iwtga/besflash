@@ -7,7 +7,7 @@ name = "besflash"
 version = "0.1.0"
 description = "Open, cross-platform firmware flasher for Bestechnic (BES) Bluetooth earbuds, with verified device profiles."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "The besflash contributors" }]
 keywords = ["bluetooth", "firmware", "flasher", "bestechnic", "bes", "ota", "earbuds", "rfcomm", "besota"]
