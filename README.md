@@ -18,7 +18,7 @@
 </div>
 
 [![tests](https://github.com/iwtga/besflash/actions/workflows/tests.yml/badge.svg)](https://github.com/iwtga/besflash/actions/workflows/tests.yml)
-![python](https://img.shields.io/badge/python-3.8%2B-blue)
+![python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![deps](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 
