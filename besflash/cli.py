@@ -11,7 +11,7 @@ on the device and reports whether it accepts the image, writing nothing.
 import argparse
 import sys
 
-from besflash import flasher, profiles, protocol
+from besflash import crcpatch, flasher, profiles, protocol
 from besflash.transport import DebugTransport, RfcommTransport
 
 
@@ -40,6 +40,18 @@ def _cmd_flash(args):
 
     with open(args.image, "rb") as f:
         firmware = f.read()
+
+    try:
+        if crcpatch.needs_patch(firmware):
+            if args.patch_crc:
+                firmware = crcpatch.patch_image_crc(firmware)
+                print(f"[*] Patched image CRC -> 0x{crcpatch.compute_crc(firmware):08X} (modified image)")
+            else:
+                print("[!] Image CRC does not match its footer (a modified image?). It will likely "
+                      "be rejected. Re-run with --patch-crc to recompute it.")
+                return 2
+    except crcpatch.NoCrcMarker:
+        pass  # not a BES image with a CRC footer; flash as-is
 
     print(f"[*] Device : {profile.label}  ({profile.chip}, protocol {profile.protocol})")
     print(f"[*] Image  : {args.image}  ({len(firmware):,} bytes, CRC32 0x{protocol.crc32(firmware):08X})")
@@ -74,10 +86,32 @@ def _cmd_flash(args):
     return 0
 
 
+def _cmd_patch(args):
+    with open(args.image, "rb") as f:
+        data = f.read()
+    try:
+        before = crcpatch.stored_crc(data)
+    except crcpatch.NoCrcMarker:
+        print("[!] No CRC32_OF_IMAGE footer found — not a patchable BES image.")
+        return 2
+    patched = crcpatch.patch_image_crc(data)
+    after = crcpatch.compute_crc(patched)
+    out = args.out or args.image
+    with open(out, "wb") as f:
+        f.write(patched)
+    verb = "already valid" if before == after else f"0x{before:08X} -> 0x{after:08X}"
+    print(f"[+] CRC {verb}; wrote {out}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="besflash", description="Open BES earbud firmware flasher.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list", help="list device profiles").set_defaults(func=_cmd_list)
+    p = sub.add_parser("patch", help="recompute a modified BES image's CRC footer")
+    p.add_argument("image", help="BES firmware image")
+    p.add_argument("--out", help="output path (default: overwrite input)")
+    p.set_defaults(func=_cmd_patch)
     f = sub.add_parser("flash", help="flash firmware to a device")
     f.add_argument("device", help="profile key (see `besflash list`)")
     f.add_argument("mac", help="device Bluetooth MAC")
@@ -86,6 +120,8 @@ def main(argv=None):
     f.add_argument("--channel", type=int, default=0, help="RFCOMM channel override")
     f.add_argument("--dry-run", action="store_true", help="read-only: confirm acceptance, write nothing")
     f.add_argument("--yes", action="store_true", help="confirm a real (mutating) flash")
+    f.add_argument("--patch-crc", action="store_true",
+                   help="recompute the image's CRC footer before flashing (for modified images)")
     f.add_argument("--debug", action="store_true", help="log raw TX/RX with timestamps")
     f.add_argument("--pace", type=float, default=0.0, help="inter-chunk delay (s) to throttle data")
     f.add_argument("--checkpoint-settle", type=float, default=0.0, help="delay (s) after each CRC checkpoint")

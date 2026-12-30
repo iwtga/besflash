@@ -64,6 +64,20 @@ hardware end-to-end.
 **Your device isn't listed?** Adding one is the most valuable contribution you can make — see
 [CONTRIBUTING](CONTRIBUTING.md). Most of the work is read-only recon that can't hurt the device.
 
+### Likely BES-based earbuds (help wanted — not yet verified)
+
+Many popular earbuds run on Bestechnic chips and should be reachable with besflash once a
+profile is confirmed. **These are not yet verified — don't flash them without doing the recon
+first** ([guide](CONTRIBUTING.md)). If you have one, a profile PR or a
+[device request](.github/ISSUE_TEMPLATE/device_request.md) would help everyone:
+
+- **Nothing** Ear (1), Ear (2), Ear (stick), Ear (a), Ear, Ear (open), Headphone (1)
+- **CMF by Nothing** Buds, Buds Pro, Buds 2, Buds 2 Plus, Buds 2a, **Buds Pro 2** ✅
+- Many white-label / OEM TWS earbuds built on **BES2300 / BES2500 / BES2600 / BES2700** chips
+
+Not sure if your earbuds are BES-based? Pair them, run the read-only
+`besflash flash generic-v1 <MAC> --image <stock> --dry-run`, and open an issue with the output.
+
 ---
 
 ## Install
@@ -94,6 +108,11 @@ besflash flash cmf-buds-pro-2 2C:BE:EE:xx:xx:xx --image fw.bin --yes
 
 # Unverified / unknown device: you must supply and acknowledge the flash offset
 besflash flash generic-v1 AA:BB:CC:DD:EE:FF --image fw.bin --ota-addr 0x18000 --dry-run
+
+# Custom firmware: recompute the image's CRC footer so the bootloader accepts it
+besflash patch modified.bin --out modified-fixed.bin
+# ...or patch on the fly while flashing a modified image
+besflash flash cmf-buds-pro-2 2C:BE:EE:xx:xx:xx --image modified.bin --patch-crc --yes
 ```
 
 As a library:

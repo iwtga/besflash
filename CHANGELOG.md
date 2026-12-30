@@ -16,6 +16,10 @@ All notable changes to besflash are documented here. Format loosely follows
   checkpoint interrupts the data stream, so the whole image is streamed with a single final CRC.
   Discovered on the CMF Buds Pro 2; configurable per device and overridable via `--checkpoint-n`.
 - RFCOMM transport (Linux `AF_BLUETOOTH`, pybluez fallback) (`besflash/transport.py`).
+- CRC-patching for custom firmware (`besflash/crcpatch.py`): recompute the `CRC32_OF_IMAGE`
+  footer a BES image is gated on. Algorithm verified against a real stock image. Exposed as
+  `besflash patch` and the flash flag `--patch-crc`; flashing an image whose CRC doesn't match
+  is refused unless `--patch-crc` is given.
 - `besflash` CLI: `list`, `flash … --dry-run | --yes`, `--ota-addr`, `--channel`.
 - Protocol spec, device docs, contributor guide, CI, packaging (pip/pipx, `besflash` entry point).
 - Test suite (TDD): protocol encoders, profile registry, and the full flash sequence against a
