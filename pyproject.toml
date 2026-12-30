@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "besflash"
+version = "0.1.0"
+description = "Open, cross-platform firmware flasher for Bestechnic (BES) Bluetooth earbuds, with verified device profiles."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "The besflash contributors" }]
+keywords = ["bluetooth", "firmware", "flasher", "bestechnic", "bes", "ota", "earbuds", "rfcomm", "besota"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Embedded Systems",
+    "Topic :: System :: Hardware",
+]
+dependencies = []  # core uses the standard library only
+
+[project.optional-dependencies]
+# Only needed on platforms without AF_BLUETOOTH in stdlib sockets (e.g. Windows/macOS).
+nonlinux = ["pybluez2>=0.46"]
+
+[project.urls]
+Homepage = "https://github.com/iwtga/besflash"
+Source = "https://github.com/iwtga/besflash"
+Issues = "https://github.com/iwtga/besflash/issues"
+
+[project.scripts]
+besflash = "besflash.cli:main"
+
+[tool.setuptools]
+packages = ["besflash"]

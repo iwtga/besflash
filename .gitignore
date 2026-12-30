@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+.venv/
+venv/
+
+# Never commit firmware blobs or device identifiers
+*.bin
+*.ota
+firmware/
+*serial*
+*.mac
