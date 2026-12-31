@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "besflash"
-version = "0.2.0"
-description = "Open, cross-platform firmware flasher for Bestechnic (BES) Bluetooth earbuds, with verified device profiles."
+version = "0.2.1"
+description = "Flash and mod Bestechnic (BES) Bluetooth earbuds from the Linux command line, without the vendor app."
 readme = "README.md"
 requires-python = ">=3.9"
-license = "MIT"
+license = "GPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "The besflash contributors" }]
 keywords = ["bluetooth", "firmware", "flasher", "bestechnic", "bes", "ota", "earbuds", "rfcomm", "besota"]

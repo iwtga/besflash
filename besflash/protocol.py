@@ -12,6 +12,8 @@ Command bytes:
 
 Protocol variants: V1 negotiates the chunk size from the metadata reply and waits for a
 0x8B ack per chunk; V2 uses a fixed chunk size with no per-chunk ack. See profiles.py.
+
+Derived from besota by nnonickreal (GPL-3.0): https://github.com/nnonickreal/besota
 """
 import struct
 import zlib
