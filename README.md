@@ -130,6 +130,9 @@ besflash flash cmf-buds-pro-2 <MAC> --image silent.bin --dry-run
 | Mod | Device | What it does | Hardware test |
 |---|---|---|---|
 | `b187-mute-dial-ping` | CMF Buds Pro 2 (B187), 1.0.1.74 | Silences the ping on each step of the case dial | By [VesselWave](https://github.com/VesselWave/nothing-x), who found it, using the vendor updater, and by iwtga using besflash |
+| `b187-keep-charge-limit` | CMF Buds Pro 2 (B187), 1.0.1.74 | Keeps the hidden charge limit on; stock resets it whenever a phone connects | **Not yet tested** |
+
+Combine mods with a comma: `besflash mod b187-mute-dial-ping,b187-keep-charge-limit ...`
 
 To make your own, `besflash unpack stock.bin --out raw.bin`, edit `raw.bin` without changing its
 size, then `besflash pack raw.bin --stock stock.bin --out modded.bin`. See
