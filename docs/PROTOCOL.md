@@ -58,16 +58,11 @@ checkpoint carries the CRC32 of the block since the previous checkpoint and is a
 Finally `0x88` (apply) then `0x92` (finish); the device validates the whole image's CRC and reboots
 into it. (`0x93` often doesn't arrive — the device reboots first — which is fine.)
 
-## Device conditions (important)
+## Device conditions
 
-Observed on BES2710IHC and likely shared across the family:
-
-- **Erase settle.** After the `0x87` erase ack the device needs a brief moment before it accepts
-  data; sending the first `0x85` too soon returns a busy status (`0x84 0x03`).
-- **Update state.** The device only accepts the firmware **data** stream under the right
-  conditions — typically **docked in the case and freshly powered on**, and often only for the
-  **first** OTA session after boot. Outside that, erase/metadata still succeed but the first data
-  chunk is refused (`0x84 0x03`). Reboot (dock, power-cycle) and flash in that first session.
+On the CMF Buds Pro 2, every successful flash so far was done with the buds docked in the open case
+and recently restarted. Whether that is required has not been tested. `0x84 0x03` during the transfer
+turned out to be caused by mid-stream checkpoints (see above), not by timing.
 
 ## Firmware image / CRC
 

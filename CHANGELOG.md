@@ -9,6 +9,13 @@ All notable changes to besflash are documented here. Format loosely follows
 - Apply several mods at once: `besflash mod id1,id2 stock.bin --out modded.bin`.
 - Mod `b187-keep-charge-limit` (not yet tested on hardware).
 
+## [0.2.1]
+
+### Changed
+- **License is now GPL-3.0.** Parts of `protocol.py` and `flasher.py` are derived from besota, which is
+  GPL-3.0, so the MIT label on 0.1.0 to 0.2.0 was wrong.
+- README: replaced an unfair comparison with besota, and stated what has and has not been tested.
+
 ## [0.2.0]
 
 ### Added

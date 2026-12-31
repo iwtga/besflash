@@ -1,31 +1,28 @@
 <div align="center">
 
 ```
- ┌───────────────────────────────────────────────┐
- │   ___  ___ ___ ___ _      _   ___ _  _          │
- │  | _ )| __/ __| __| |    /_\ / __| || |   ((• ))│
- │  | _ \| _|\__ \ _|| |__ / _ \\__ \ __ |    )  ) │
- │  |___/|___|___/_| |____/_/ \_\___/_||_|   (( •))│
- │                                                 │
- │   flash BES earbuds. no vendor app. no guessing.│
- └───────────────────────────────────────────────┘
+ _                __ _           _
+| |__   ___  ___ / _| | __ _ ___| |__
+| '_ \ / _ \/ __| |_| |/ _` / __| '_ \
+| |_) |  __/\__ \  _| | (_| \__ \ | | |
+|_.__/ \___||___/_| |_|\__,_|___/_| |_|
 ```
 
-# besflash
-
-**Open, cross-platform firmware flasher for Bestechnic (BES) Bluetooth earbuds — with verified, per-device profiles so you never guess the one setting that bricks.**
+**Flash and mod Bestechnic (BES) Bluetooth earbuds from the Linux command line, without the vendor app.**
 
 </div>
 
 [![tests](https://github.com/iwtga/besflash/actions/workflows/tests.yml/badge.svg)](https://github.com/iwtga/besflash/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
+![license](https://img.shields.io/badge/license-GPL--3.0-green)
 ![deps](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
 
-A huge share of wireless earbuds — Nothing, CMF, and many white-label brands — run on
-**Bestechnic (BES)** chips that accept firmware over a Bluetooth RFCOMM "BESOTA" channel.
-`besflash` speaks that protocol directly, so you can flash stock or custom firmware **without
-the vendor app**, from the command line or as a Python library.
+Many wireless earbuds use **Bestechnic (BES)** chips, which take firmware updates over a Bluetooth
+channel called BESOTA. `besflash` speaks that protocol, builds modded images from your own stock
+firmware, and checks an image before it writes anything.
+
+**Tested on one device so far: the CMF Buds Pro 2 (B187).** Other models need a profile, and help
+adding them is very welcome.
 
 > ⚠️ **Flashing firmware can brick hardware.** Read [SAFETY](#safety) first. `besflash` is
 > built to minimise that risk — verified profiles, a read-only `--dry-run`, and refusal to
@@ -33,20 +30,16 @@ the vendor app**, from the command line or as a Python library.
 
 ---
 
-## Why besflash
+## besflash or besota?
 
-| | besflash | raw/other BES flashers |
-|---|---|---|
-| **Verified device profiles** | ✅ chip, protocol, flash offset & channel pinned per device and confirmed on hardware | ❌ you pick the flash offset from a dropdown — wrong value bricks |
-| **Cross-platform** | ✅ Linux-first via stdlib `AF_BLUETOOTH`, zero runtime deps | ⚠️ often Windows/pybluez only |
-| **Read-only dry-run** | ✅ confirms the device accepts an image, writes nothing | ❌ |
-| **Guardrails** | ✅ refuses unverified profiles without an explicit, acknowledged offset | ❌ |
-| **Tested** | ✅ TDD, unit-tested protocol & orchestration | ❌ usually none |
-| **Library API** | ✅ clean, injectable transport | ⚠️ |
+[besota](https://github.com/nnonickreal/besota) came first, and besflash is built on its work.
 
-`besflash` stands on the shoulders of the community that first reverse-engineered the BES OTA
-protocol — see [CREDITS](#credits). Its job is to make that knowledge **safe, portable, tested,
-and easy to extend to new devices.**
+- **Use besota** if you want a GUI, or have one of the chips it lists as tested (including bes2300p
+  and the CMF Headphone Pro).
+- **Use besflash** if you have a CMF Buds Pro 2 (B187), or want per-device profiles, a read-only
+  `--dry-run`, firmware mods, a Python library, and no dependencies on Linux.
+
+For custom firmware on Soundcore headphones, see [openqore](https://github.com/nnonickreal/openqore).
 
 ---
 
@@ -81,8 +74,8 @@ pipx install besflash        # or: pip install besflash
 git clone https://github.com/iwtga/besflash && cd besflash && pip install -e .
 ```
 
-Linux needs no extra dependencies (uses the kernel's Bluetooth stack directly). On Windows/macOS
-install the extra: `pip install "besflash[nonlinux]"`.
+Linux needs no extra dependencies (it uses the kernel's Bluetooth stack directly). Windows and macOS
+are **untested**; to try them, install the extra: `pip install "besflash[nonlinux]"`.
 
 ---
 
@@ -147,13 +140,12 @@ state on this device.
 
 - **Always `--dry-run` first.** It proves the handshake and that the device accepts your image,
   without writing anything.
-- **Keep the stock firmware** for your device before flashing anything custom. Re-flashing stock
-  is the recovery path.
+- **Keep the stock firmware.** You need it to build mods and to go back, as long as the earbuds
+  still boot.
 - **Follow the device's update conditions.** Many BES earbuds only accept firmware data when
   **docked in the case** and freshly powered on. `besflash` can't enforce this — you must.
-- **Don't interrupt a flash.** On most BES devices the bootloader (below the app image) is left
-  intact, so an interrupted flash drops into a re-flashable recovery state rather than a hard
-  brick — but don't rely on it.
+- **Don't interrupt a flash.** Some interrupted flashes on the CMF Buds Pro 2 could simply be
+  retried, but don't rely on it. Earbuds that no longer boot may need opening and a UART connection.
 - besflash refuses to flash a device whose profile has no **verified** flash offset unless you
   pass `--ota-addr` explicitly, because that address is the value most likely to brick hardware.
 
@@ -181,13 +173,12 @@ python -m unittest discover -s tests   # run the test suite (no hardware needed)
 
 ## Credits
 
-The BES OTA / BESOTA protocol was reverse-engineered by the wider earbud-hacking community,
-notably the **besota** project and contributors who documented the BES firmware format. besflash
-reimplements that protocol cleanly and portably, adds verified device profiles and safety rails,
-and aims to be the easiest and safest place to start. See [docs/PROTOCOL.md](docs/PROTOCOL.md) for
-references.
+- **[besota](https://github.com/nnonickreal/besota)** by nnonickreal (GPL-3.0) worked out and published
+  the BESOTA protocol. `besflash/protocol.py` and `besflash/flasher.py` are derived from it.
+- **[VesselWave/nothing-x](https://github.com/VesselWave/nothing-x)** researched the B187 firmware, and
+  found and first flashed the silent dial mod.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Provided **as is, with no warranty**; flashing firmware is at your
-own risk.
+GPL-3.0, see [LICENSE](LICENSE). Provided **as is, with no warranty**; flashing firmware is at your own
+risk. Not affiliated with Nothing, CMF or Bestechnic.

@@ -3,7 +3,7 @@
 The single most valuable thing you can add is **a new device profile** — that's how besflash
 grows to cover more earbuds. Most of the work is *read-only* and can't harm your device.
 
-By contributing you agree your work is licensed under the project's [MIT License](LICENSE).
+By contributing you agree your work is licensed under the project's [GPL-3.0 license](LICENSE).
 
 ---
 
