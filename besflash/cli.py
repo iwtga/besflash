@@ -141,10 +141,10 @@ def _cmd_mods(_):
 
 
 def _cmd_mod(args):
-    mod = mods.get(args.mod)
-    image = mods.apply(mod, _read(args.stock))
+    chosen = [mods.get(mod_id) for mod_id in args.mod.split(",")]
+    image = mods.apply(chosen, _read(args.stock))
     _write_new(args.out, image)
-    if mod.output_sha256 == hashlib.sha256(image).hexdigest():
+    if hashlib.sha256(image).hexdigest() in {m.output_sha256 for m in chosen}:
         print("[+] Identical to the image that was tested on hardware.")
     else:
         print("[!] Not byte-identical to a hardware-tested image.")
@@ -170,7 +170,7 @@ def main(argv=None):
     k.set_defaults(func=_cmd_pack)
     sub.add_parser("mods", help="list firmware mods").set_defaults(func=_cmd_mods)
     m = sub.add_parser("mod", help="apply a mod to your own stock image")
-    m.add_argument("mod", help="mod id (see `besflash mods`)")
+    m.add_argument("mod", help="mod id, or several separated by commas (see `besflash mods`)")
     m.add_argument("stock", help="your unmodified stock image")
     m.add_argument("--out", required=True)
     m.set_defaults(func=_cmd_mod)

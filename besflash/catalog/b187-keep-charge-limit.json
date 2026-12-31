@@ -1,0 +1,23 @@
+{
+  "id": "b187-keep-charge-limit",
+  "name": "Charge limit that stays on",
+  "description": "The stock firmware has a hidden charge limit, but switches it off whenever a phone connects. This keeps your setting. Set the limit once with batlimit.py from https://github.com/iwtga/cmf-buds-pro-2",
+  "profile": "cmf-buds-pro-2",
+  "firmware": "1.0.1.74",
+  "raw_sha256": "3bcb4037056ffb6e1d1a18826b2e472bc8cdf55d047a213ceba94f2f1430ba33",
+  "output_sha256": null,
+  "hardware_test": "",
+  "credits": "Found by iwtga",
+  "edits": [
+    {
+      "offset": 226056,
+      "expect": "26f08cfe",
+      "replace": "aff30080"
+    },
+    {
+      "offset": 227840,
+      "expect": "26f010fb",
+      "replace": "aff30080"
+    }
+  ]
+}

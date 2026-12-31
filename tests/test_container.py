@@ -100,7 +100,7 @@ class ModTests(unittest.TestCase):
         return mods.Mod.from_dict(d)
 
     def test_apply_changes_only_the_edit_and_the_crc(self):
-        out = container.parse(mods.apply(self.mod(), stock_image())).raw
+        out = container.parse(mods.apply([self.mod()], stock_image())).raw
         crc = crcpatch.crc_hex_offset(out)
         changed = {i for i, (a, b) in enumerate(zip(raw_image(), out)) if a != b}
         self.assertEqual(out[5000:5002], b"\x01\x02")
@@ -108,18 +108,32 @@ class ModTests(unittest.TestCase):
 
     def test_refuses_the_wrong_base_firmware(self):
         with self.assertRaises(mods.ModError):
-            mods.apply(self.mod(raw_sha256="0" * 64), stock_image())
+            mods.apply([self.mod(raw_sha256="0" * 64)], stock_image())
 
     def test_refuses_unexpected_original_bytes(self):
         with self.assertRaises(mods.ModError):
-            mods.apply(self.mod(edits=[dict(offset=5000, expect="ffee", replace="0102")]), stock_image())
+            mods.apply([self.mod(edits=[dict(offset=5000, expect="ffee", replace="0102")])], stock_image())
 
     def test_refuses_an_edit_that_changes_length(self):
         with self.assertRaises(mods.ModError):
             self.mod(edits=[dict(offset=5000, expect="ff", replace="0102")])
 
-    def test_shipped_catalog_loads(self):
+    def second_mod(self, offset):
+        raw = raw_image()
+        return self.mod(edits=[dict(offset=offset, expect=raw[offset:offset + 2].hex(), replace="0304")])
+
+    def test_applies_several_mods_at_once(self):
+        out = container.parse(mods.apply([self.mod(), self.second_mod(200_000)], stock_image())).raw
+        self.assertEqual((out[5000:5002], out[200_000:200_002]), (b"\x01\x02", b"\x03\x04"))
+
+    def test_refuses_mods_that_overlap(self):
+        with self.assertRaisesRegex(mods.ModError, "overlap"):
+            mods.apply([self.mod(), self.second_mod(5001)], stock_image())
+
+    def test_every_shipped_mod_is_valid(self):
         self.assertIn("b187-mute-dial-ping", mods.available())
+        for mod_id in mods.available():
+            self.assertEqual(mods.get(mod_id).id, mod_id)
 
     @unittest.skipUnless(os.environ.get("BESFLASH_STOCK_B187"), "needs your own stock image")
     def test_real_mod_matches_the_build_proven_on_hardware(self):
@@ -127,7 +141,13 @@ class ModTests(unittest.TestCase):
             stock = f.read()
         container.verify(stock, "87b1")
         mod = mods.get("b187-mute-dial-ping")
-        self.assertEqual(hashlib.sha256(mods.apply(mod, stock)).hexdigest(), mod.output_sha256)
+        self.assertEqual(hashlib.sha256(mods.apply([mod], stock)).hexdigest(), mod.output_sha256)
+
+    @unittest.skipUnless(os.environ.get("BESFLASH_STOCK_B187"), "needs your own stock image")
+    def test_all_b187_mods_fit_the_real_image_together(self):
+        with open(os.environ["BESFLASH_STOCK_B187"], "rb") as f:
+            stock = f.read()
+        container.verify(mods.apply([mods.get(m) for m in mods.available()], stock), "87b1")
 
 
 if __name__ == "__main__":

@@ -61,15 +61,20 @@ def get(mod_id: str) -> Mod:
     return Mod.from_dict(json.loads((_CATALOG / f"{mod_id}.json").read_text(encoding="utf-8")))
 
 
-def apply(mod: Mod, stock: bytes) -> bytes:
-    """Return a flashable image: the user's stock image with this mod applied."""
+def apply(chosen: list[Mod], stock: bytes) -> bytes:
+    """Return a flashable image: the user's stock image with the chosen mods applied."""
     raw = container.parse(stock).raw
-    if hashlib.sha256(raw).hexdigest() != mod.raw_sha256:
-        raise ModError(f"'{mod.id}' only fits unmodified stock firmware {mod.firmware}")
-    out = bytearray(raw)
-    for e in mod.edits:
-        end = e.offset + len(e.expect)
-        if raw[e.offset:end] != e.expect:
-            raise ModError(f"unexpected bytes at 0x{e.offset:x}; refusing to patch")
-        out[e.offset:end] = e.replace
+    digest = hashlib.sha256(raw).hexdigest()
+    out, touched = bytearray(raw), set()
+    for mod in chosen:
+        if digest != mod.raw_sha256:
+            raise ModError(f"'{mod.id}' only fits unmodified stock firmware {mod.firmware}")
+        for e in mod.edits:
+            span = range(e.offset, e.offset + len(e.expect))
+            if touched.intersection(span):
+                raise ModError(f"'{mod.id}' overlaps another chosen mod")
+            if raw[span.start:span.stop] != e.expect:
+                raise ModError(f"unexpected bytes at 0x{e.offset:x}; refusing to patch")
+            out[span.start:span.stop] = e.replace
+            touched.update(span)
     return container.repack(stock, bytes(out))

@@ -3,6 +3,12 @@
 All notable changes to besflash are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver.
 
+## [Unreleased]
+
+### Added
+- Apply several mods at once: `besflash mod id1,id2 stock.bin --out modded.bin`.
+- Mod `b187-keep-charge-limit` (not yet tested on hardware).
+
 ## [0.2.1]
 
 ### Changed
