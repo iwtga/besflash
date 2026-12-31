@@ -3,6 +3,21 @@
 All notable changes to besflash are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver.
 
+## [Unreleased]
+
+### Added
+- Firmware mods: `besflash mods` and `besflash mod <id> <stock> --out`, with a JSON catalog. First
+  entry: `b187-mute-dial-ping`, found by VesselWave.
+- `besflash unpack` and `besflash pack` for compressed BES images.
+- The CMF Buds Pro 2 profile now refuses images that are unpacked, corrupt, have a stale inner or
+  outer CRC, or are built for other hardware such as B172.
+
+### Fixed
+- `besflash patch` crashed on unpacked images.
+- 0.1.0 and 0.1.1 said `patch` / `--patch-crc` was enough for custom firmware. It repairs only the
+  outer CRC of a compressed image. Use `mod` or `pack`.
+- Removed a README list of "likely BES-based" models that had not been checked.
+
 ## [0.1.1]
 
 ### Changed

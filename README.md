@@ -64,19 +64,12 @@ hardware end-to-end.
 **Your device isn't listed?** Adding one is the most valuable contribution you can make — see
 [CONTRIBUTING](CONTRIBUTING.md). Most of the work is read-only recon that can't hurt the device.
 
-### Likely BES-based earbuds (help wanted — not yet verified)
+### Is my device BES-based?
 
-Many popular earbuds run on Bestechnic chips and should be reachable with besflash once a
-profile is confirmed. **These are not yet verified — don't flash them without doing the recon
-first** ([guide](CONTRIBUTING.md)). If you have one, a profile PR or a
-[device request](.github/ISSUE_TEMPLATE/device_request.md) would help everyone:
-
-- **Nothing** Ear (1), Ear (2), Ear (stick), Ear (a), Ear, Ear (open), Headphone (1)
-- **CMF by Nothing** Buds, Buds Pro, Buds 2, Buds 2 Plus, Buds 2a, **Buds Pro 2** ✅
-- Many white-label / OEM TWS earbuds built on **BES2300 / BES2500 / BES2600 / BES2700** chips
-
-Not sure if your earbuds are BES-based? Pair them, run the read-only
-`besflash flash generic-v1 <MAC> --image <stock> --dry-run`, and open an issue with the output.
+Check a teardown, the firmware file name, or the FCC photos for a chip marked **BES2xxx**. Brands
+mix chip vendors between models, so don't assume from the name. Then follow the read-only recon
+steps in [CONTRIBUTING](CONTRIBUTING.md) and open a
+[device request](.github/ISSUE_TEMPLATE/device_request.md).
 
 ---
 
@@ -108,11 +101,6 @@ besflash flash cmf-buds-pro-2 2C:BE:EE:xx:xx:xx --image fw.bin --yes
 
 # Unverified / unknown device: you must supply and acknowledge the flash offset
 besflash flash generic-v1 AA:BB:CC:DD:EE:FF --image fw.bin --ota-addr 0x18000 --dry-run
-
-# Custom firmware: recompute the image's CRC footer so the bootloader accepts it
-besflash patch modified.bin --out modified-fixed.bin
-# ...or patch on the fly while flashing a modified image
-besflash flash cmf-buds-pro-2 2C:BE:EE:xx:xx:xx --image modified.bin --patch-crc --yes
 ```
 
 As a library:
@@ -125,6 +113,30 @@ profile = profiles.get("cmf-buds-pro-2")
 t = RfcommTransport("2C:BE:EE:xx:xx:xx", profile.rfcomm_channel)
 flasher.run_flash(t, profile, open("fw.bin", "rb").read(), dry_run=True, log=print)
 ```
+
+---
+
+## Firmware mods
+
+A mod is a small JSON file listing the bytes to change. besflash applies it to **your own** stock
+image and repairs both checksums. No vendor firmware is distributed here.
+
+```bash
+besflash mods                                                   # what exists, and who tested it
+besflash mod b187-mute-dial-ping stock.bin --out silent.bin     # build it from your stock image
+besflash flash cmf-buds-pro-2 <MAC> --image silent.bin --dry-run
+```
+
+| Mod | Device | What it does | Hardware test |
+|---|---|---|---|
+| `b187-mute-dial-ping` | CMF Buds Pro 2 (B187), 1.0.1.74 | Silences the ping on each step of the case dial | By [VesselWave](https://github.com/VesselWave/nothing-x), who found it, using the vendor updater. Not yet flashed with besflash |
+
+To make your own, `besflash unpack stock.bin --out raw.bin`, edit `raw.bin` without changing its
+size, then `besflash pack raw.bin --stock stock.bin --out modded.bin`. See
+[CONTRIBUTING](CONTRIBUTING.md#add-a-firmware-mod).
+
+A mod with a bug can stop the earbuds from booting, and nobody has confirmed a way back from that
+state on this device.
 
 ---
 

@@ -71,12 +71,24 @@ Observed on BES2710IHC and likely shared across the family:
 
 ## Firmware image / CRC
 
-BES OTA images begin with a `FF FF FF FF` magic and carry an ASCII footer
-`CRC32_OF_IMAGE=0x<8 hex>`. The application image is CRC32-gated: the value is a standard
-`zlib.crc32` over the image **up to the hex digits** (the marker text included), and the
-bootloader refuses to boot if it doesn't match. Verified on a real stock image (stored value
-reproduced exactly). So any edit to the image must be followed by recomputing this footer —
-`besflash patch <image>`, or `--patch-crc` during a flash (`besflash/crcpatch.py`).
+A compressed BES OTA image, as used by the CMF Buds Pro 2, is laid out like this:
+
+| Part | Content |
+|---|---|
+| Header | `FF FF FF FF` |
+| Blocks | u32 **big-endian** length + LZMA-alone stream, each holding 128 KiB of the raw image |
+| Footer | `CRC32_OF_IMAGE=0x<8 hex> NT_MODE_ID=0x<4 hex>` |
+
+The raw image has its own `CRC32_OF_IMAGE=0x<8 hex>` line near its end. Both values are
+`zlib.crc32` over everything before their hex digits, marker text included. An edit must repair the
+inner CRC, recompress, then repair the outer one; `besflash pack` does all three. `besflash patch`
+repairs a single CRC line and is not enough for a compressed image.
+
+LZMA settings that reproduce the vendor's blocks byte for byte: lc=3, lp=0, pb=2, 64 MiB
+dictionary, BT4 match finder, nice length 64. `NT_MODE_ID=0x87b1` is the B187 hardware.
+
+A modified image has been accepted and booted on B187 (VesselWave), so on that firmware no
+signature check stopped it.
 
 ## References
 

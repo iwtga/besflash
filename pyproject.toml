@@ -37,3 +37,6 @@ besflash = "besflash.cli:main"
 
 [tool.setuptools]
 packages = ["besflash"]
+
+[tool.setuptools.package-data]
+besflash = ["catalog/*.json"]
