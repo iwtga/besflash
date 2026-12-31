@@ -129,7 +129,7 @@ besflash flash cmf-buds-pro-2 <MAC> --image silent.bin --dry-run
 
 | Mod | Device | What it does | Hardware test |
 |---|---|---|---|
-| `b187-mute-dial-ping` | CMF Buds Pro 2 (B187), 1.0.1.74 | Silences the ping on each step of the case dial | By [VesselWave](https://github.com/VesselWave/nothing-x), who found it, using the vendor updater. Not yet flashed with besflash |
+| `b187-mute-dial-ping` | CMF Buds Pro 2 (B187), 1.0.1.74 | Silences the ping on each step of the case dial | By [VesselWave](https://github.com/VesselWave/nothing-x), who found it, using the vendor updater, and by iwtga using besflash |
 
 To make your own, `besflash unpack stock.bin --out raw.bin`, edit `raw.bin` without changing its
 size, then `besflash pack raw.bin --stock stock.bin --out modded.bin`. See

@@ -6,7 +6,7 @@
   "firmware": "1.0.1.74",
   "raw_sha256": "3bcb4037056ffb6e1d1a18826b2e472bc8cdf55d047a213ceba94f2f1430ba33",
   "output_sha256": "d8525f692656e3c4126a2c5ee5994e881ff8ca904b47c141e9c279fc79703c5e",
-  "hardware_test": "VesselWave flashed this exact image through the vendor app's updater (2026-10-24): boots, volume changes, ping gone. Not yet flashed with besflash.",
+  "hardware_test": "VesselWave flashed this exact image through the vendor app's updater (2026-10-24): boots, volume changes, ping gone. iwtga flashed it with besflash from Linux (2026-12-31): same result, both buds working normally.",
   "credits": "Found and first tested by VesselWave: https://github.com/VesselWave/nothing-x",
   "edits": [
     {"offset": 300456, "expect": "dbf098b9", "replace": "704700bf"}
