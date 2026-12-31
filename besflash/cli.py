@@ -9,9 +9,10 @@ explicit --ota-addr. --dry-run runs the read-only handshake + metadata negotiati
 on the device and reports whether it accepts the image, writing nothing.
 """
 import argparse
+import hashlib
 import sys
 
-from besflash import crcpatch, flasher, profiles, protocol
+from besflash import container, crcpatch, flasher, mods, profiles, protocol
 from besflash.transport import DebugTransport, RfcommTransport
 
 
@@ -52,6 +53,12 @@ def _cmd_flash(args):
                 return 2
     except crcpatch.NoCrcMarker:
         pass  # not a BES image with a CRC footer; flash as-is
+    if profile.mode_id:
+        try:
+            container.verify(firmware, profile.mode_id)
+        except container.ContainerError as e:
+            print(f"[!] Refusing this image: {e}")
+            return 2
 
     print(f"[*] Device : {profile.label}  ({profile.chip}, protocol {profile.protocol})")
     print(f"[*] Image  : {args.image}  ({len(firmware):,} bytes, CRC32 0x{protocol.crc32(firmware):08X})")
@@ -104,14 +111,69 @@ def _cmd_patch(args):
     return 0
 
 
+def _read(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def _write_new(path, data):
+    with open(path, "xb") as f:  # never overwrite: the target could be the only stock copy
+        f.write(data)
+    print(f"[+] Wrote {path} ({len(data):,} bytes, SHA-256 {hashlib.sha256(data).hexdigest()})")
+
+
+def _cmd_unpack(args):
+    _write_new(args.out, container.parse(_read(args.image)).raw)
+    return 0
+
+
+def _cmd_pack(args):
+    _write_new(args.out, container.repack(_read(args.stock), _read(args.raw)))
+    return 0
+
+
+def _cmd_mods(_):
+    for mod_id in mods.available():
+        m = mods.get(mod_id)
+        print(f"  {m.id}  [{m.profile}, firmware {m.firmware}]\n    {m.name}: {m.description}")
+        print(f"    Hardware test: {m.hardware_test or 'NONE - untested'}\n    {m.credits}")
+    return 0
+
+
+def _cmd_mod(args):
+    mod = mods.get(args.mod)
+    image = mods.apply(mod, _read(args.stock))
+    _write_new(args.out, image)
+    if mod.output_sha256 == hashlib.sha256(image).hexdigest():
+        print("[+] Identical to the image that was tested on hardware.")
+    else:
+        print("[!] Not byte-identical to a hardware-tested image.")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="besflash", description="Open BES earbud firmware flasher.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list", help="list device profiles").set_defaults(func=_cmd_list)
-    p = sub.add_parser("patch", help="recompute a modified BES image's CRC footer")
+    p = sub.add_parser("patch", help="recompute one CRC line (use `pack` for compressed images)")
     p.add_argument("image", help="BES firmware image")
     p.add_argument("--out", help="output path (default: overwrite input)")
     p.set_defaults(func=_cmd_patch)
+    u = sub.add_parser("unpack", help="decompress a BES image so it can be studied or edited")
+    u.add_argument("image")
+    u.add_argument("--out", required=True)
+    u.set_defaults(func=_cmd_unpack)
+    k = sub.add_parser("pack", help="rebuild a flashable image from an edited unpacked one")
+    k.add_argument("raw", help="edited output of `besflash unpack`")
+    k.add_argument("--stock", required=True, help="the stock image it came from")
+    k.add_argument("--out", required=True)
+    k.set_defaults(func=_cmd_pack)
+    sub.add_parser("mods", help="list firmware mods").set_defaults(func=_cmd_mods)
+    m = sub.add_parser("mod", help="apply a mod to your own stock image")
+    m.add_argument("mod", help="mod id (see `besflash mods`)")
+    m.add_argument("stock", help="your unmodified stock image")
+    m.add_argument("--out", required=True)
+    m.set_defaults(func=_cmd_mod)
     f = sub.add_parser("flash", help="flash firmware to a device")
     f.add_argument("device", help="profile key (see `besflash list`)")
     f.add_argument("mac", help="device Bluetooth MAC")
@@ -129,7 +191,11 @@ def main(argv=None):
                    help="chunks per mid-stream CRC checkpoint (default: profile; 0 = none)")
     f.set_defaults(func=_cmd_flash)
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (container.ContainerError, mods.ModError, OSError) as e:
+        print(f"[!] {e}")
+        return 2
 
 
 if __name__ == "__main__":

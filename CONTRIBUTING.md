@@ -70,6 +70,17 @@ with the recon details and we'll help build the profile.
 
 ---
 
+## Add a firmware mod
+
+Add one JSON file to `besflash/catalog/`; copy `b187-mute-dial-ping.json` as a template. Offsets
+refer to the unpacked image, and `raw_sha256` pins the exact build (`besflash unpack` prints it).
+
+- State in `hardware_test` who flashed it and what they saw. Leave it empty if nobody has.
+- Credit whoever found it. Never commit vendor firmware, whole or in part.
+- Explain in the PR how you know what the changed code does.
+
+---
+
 ## Development
 
 ```bash

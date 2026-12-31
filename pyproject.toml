@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "besflash"
-version = "0.1.1"
+version = "0.2.0"
 description = "Open, cross-platform firmware flasher for Bestechnic (BES) Bluetooth earbuds, with verified device profiles."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -37,3 +37,6 @@ besflash = "besflash.cli:main"
 
 [tool.setuptools]
 packages = ["besflash"]
+
+[tool.setuptools.package-data]
+besflash = ["catalog/*.json"]
