@@ -3,6 +3,8 @@
 The transport is injected (anything with send/recv/close), so the whole sequence is
 testable offline and the CLI's --dry-run can confirm the device accepts an image
 without writing a single byte to flash.
+
+Derived from besota by nnonickreal (GPL-3.0): https://github.com/nnonickreal/besota
 """
 import time
 from typing import Callable, Optional
